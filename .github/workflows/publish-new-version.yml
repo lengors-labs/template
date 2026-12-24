@@ -41,12 +41,12 @@ jobs:
           # semantic-release bundles none of these, so they are installed here.
           extra_plugins: |
             semantic-release-gitmoji
-            @jno21/semantic-release-github-commit@1.0.1
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
 
-      # The pinned commit plugin persists its authenticated fetch URL despite
-      # checkout's persist-credentials: false. Scrub it even if publishing fails.
+      # semantic-release authenticates its push with the App token, which can leave
+      # that credential in the checkout's Git metadata despite checkout's
+      # persist-credentials: false. Scrub it even if publishing fails.
       - name: Remove the token from the checkout
         if: always() && steps.checkout.outcome == 'success'
         env:
