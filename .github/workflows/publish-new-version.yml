@@ -6,23 +6,12 @@ on:
     branches:
       - main
       - rc
-  # Publishes a preview for a single topic branch. The branch must already be
-  # listed in `.releaserc.js`, which is what gives the run its `preview-…`
-  # prerelease identifier and `preview` channel.
-  workflow_dispatch:
 
 jobs:
   publish-new-version:
     name: Publish new version
     runs-on: ubuntu-latest
     environment: publisher
-    # A dispatch is only meaningful on a topic branch; without this guard the
-    # dropdown would also offer `main` and `rc`, which already release on push.
-    if: >-
-      github.event_name != 'workflow_dispatch' ||
-      startsWith(github.ref_name, 'feat/') ||
-      startsWith(github.ref_name, 'bug/') ||
-      startsWith(github.ref_name, 'chore/')
     outputs:
       new_release_published: ${{ steps.semantic-release.outputs.new_release_published }}
       new_release_version: ${{ steps.semantic-release.outputs.new_release_version }}
