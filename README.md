@@ -20,6 +20,8 @@ this repository usable as a template.
   changelogs and GitHub releases.
 - `.github/workflows/publish-new-version.yml` — GitHub Actions workflow that runs it.
 - `.github/CODEOWNERS` — default code owners for the repository.
+- `opencode.jsonc` — the OpenCode plugin declaration: `cadre` pinned by release
+  tag, so every generated repository brings cadre in without an install step.
 
 ## What's inherited
 
@@ -78,6 +80,14 @@ The bump is derived from the commit's gitmoji, the changelog and GitHub release 
 generated from the same commits, and the version lives in the git tag — nothing is
 written into a file. See the comment block at the end of [`.releaserc.js`](./.releaserc.js)
 for how a language template adds its own build tool to the pipeline.
+
+[`opencode.jsonc`](./opencode.jsonc) pins `cadre` by release tag
+(`github:lengors-labs/cadre#vX.Y.Z`). Cadre releases are tag-only, so the tag
+pin matches its release model: tag refs get update checks but never change the
+installed package silently. Adopting a newer version is a deliberate template
+PR — one PR per adopted version. Generated repositories are snapshots, so a
+later bump here does not reach existing repositories; ports are tracked
+separately.
 
 ### Optional verified release commits
 
