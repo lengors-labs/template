@@ -19,6 +19,8 @@ this repository usable as a template.
 - `.releaserc.js` — the release pipeline: gitmoji commits become versions,
   changelogs and GitHub releases.
 - `.github/workflows/publish-new-version.yml` — GitHub Actions workflow that runs it.
+- `.github/workflows/publish-topic-preview.yml` — GitHub Actions workflow that
+  publishes a preview for a topic branch on manual dispatch.
 - `.github/CODEOWNERS` — default code owners for the repository.
 - `opencode.jsonc` — the OpenCode plugin declaration: `cadre` pinned by release
   tag, so every generated repository brings cadre in without an install step.
@@ -47,12 +49,12 @@ longer reach generated projects.
 2. Choose the owner and name of the new repository.
 3. Replace the contents of this `README.md` with a description of your project.
 4. Adjust `.github/CODEOWNERS` if the maintainers differ from the defaults.
-5. Add the secrets the release workflow needs to the `publisher` environment:
-   `GH_APP_ID` and `GH_PRIVATE_KEY` for the GitHub App that performs the release.
-   Install the App on the repository with **Contents: write**. **Workflows: write**
-   is required only if a release commit includes `.github/workflows/**`.
-   No GPG key is required: tags are unsigned, and optional release commits are
-   signed by GitHub through its API.
+5. Add the secrets the release workflows need to both the `publisher` and
+   `publisher-topic` environments: `GH_APP_ID` and `GH_PRIVATE_KEY` for the GitHub
+   App that performs the release. Install the App on the repository with
+   **Contents: write**. **Workflows: write** is required only if a release commit
+   includes `.github/workflows/**`. No GPG key is required: tags are unsigned, and
+   optional release commits are signed by GitHub through its API.
 6. Update the **Project** section of `AGENTS.md` with the description, package
    manager, and any globally relevant scripts of the new project.
 
@@ -68,9 +70,9 @@ There are two permanent branches, and two ways to release:
 
 | Branch | Role | Version produced | How |
 | :--- | :--- | :--- | :--- |
-| `main` | Default. Contains released code only. | `1.2.0` | push |
-| `rc` | Integration branch. Work merges here first. | `1.2.0-rc.1` | push |
-| `feat/**`, `bug/**`, `chore/**` | Topic branches, cut from `rc`. | `1.2.0-preview-<branch>.1` | manual dispatch |
+| `main` | Default. Contains released code only. | `1.2.0` | push — `publish-new-version.yml` (`publisher`) |
+| `rc` | Integration branch. Work merges here first. | `1.2.0-rc.1` | push — `publish-new-version.yml` (`publisher`) |
+| `feat/**`, `bug/**`, `chore/**` | Topic branches, cut from `rc`. | `1.2.0-preview-<branch>.1` | manual dispatch — `publish-topic-preview.yml` (`publisher-topic`) |
 
 Topic branches are cut from `rc`; promoting `rc` into `main` produces the final
 release. Pushing to a topic branch does nothing — its preview is published on demand
@@ -97,11 +99,10 @@ Do not pass an author or committer: even the App's own explicit identity prevent
 GitHub from signing the commit. The workflow intentionally sets no `GIT_AUTHOR_*`
 or `GIT_COMMITTER_*` overrides and makes no separate bot-identity lookup.
 
-The workflow pins the commit plugin to **1.0.1** rather than vendoring it: this
-reuses the existing implementation without maintaining a local fork. Review the
-plugin and its credential handling before every version change; pinning does not
-freeze its transitive dependencies. The generic template installs it but does not
-enable it in `.releaserc.js`, so releases here remain tag-only.
+The generic template installs no commit plugin at all: releases here stay
+tag-only. Language templates that want verified release commits install the
+plugin themselves, as the comment block at the end of
+[`.releaserc.js`](./.releaserc.js) describes.
 
 Version 1.0.1 leaves its authenticated origin URL in Git configuration and
 `FETCH_HEAD`. `persist-credentials: false` alone does not prevent this. An
